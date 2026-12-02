@@ -1,22 +1,29 @@
 /*
- * ¿À¸ñ (19x19, 2ÀÎ¿ë, ÀÚÀ¯·ê: 5°³ ÀÌ»ó ¿¬¼ÓÀÌ¸é ½Â¸®)
+ * ì˜¤ëª© (19x19, 2ì¸ìš©, ììœ ë£°: 5ê°œ ì´ìƒ ì—°ì†ì´ë©´ ìŠ¹ë¦¬)
  *
- * ÄÄÆÄÀÏ: gcc -o omok omok.c
- * ½ÇÇà:   ./omok
+ * ì»´íŒŒì¼: gcc -o omok omok.c
+ * ì‹¤í–‰:   ./omok
  *
- * ÀÔ·Â: ÁÂÇ¥(¿­ ¹®ÀÚ + Çà ¹øÈ£), ¿¹) K10, d4
- *       u = ¹«¸£±â, n = »õ °ÔÀÓ, q = Á¾·á
+ * ì…ë ¥: ì¢Œí‘œ(ì—´ ë¬¸ì + í–‰ ë²ˆí˜¸), ì˜ˆ) K10, d4
+ *       u = ë¬´ë¥´ê¸°, n = ìƒˆ ê²Œì„, q = ì¢…ë£Œ
+ *
+ * í•œê¸€ì´ ê¹¨ì§ˆ ë•Œ (CLion): Settings > Editor > General > Console ì˜
+ *   Default Encoding ì„ UTF-8 ë¡œ ë°”ê¾¸ê³ , File Encodings ë„ UTF-8 ë¡œ ë§ì¶”ì„¸ìš”.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
+#ifdef _WIN32
+#include <windows.h>   /* ì½˜ì†” í•œê¸€ ì¶œë ¥ ì„¤ì •ìš© (Windowsì—ì„œë§Œ ì‚¬ìš©) */
+#endif
+
 #define N 19
 
-static int board[N][N];          /* 0: ºóÄ­, 1: Èæ, 2: ¹é */
-static int mark[N][N];           /* ½Â¸®ÇÑ 5°³ ÀÌ»óÀÇ ÁÙ Ç¥½Ã */
-static int hx[N * N], hy[N * N]; /* ¼ö ±â·Ï (¹«¸£±â¿ë) */
+static int board[N][N];          /* 0: ë¹ˆì¹¸, 1: í‘, 2: ë°± */
+static int mark[N][N];           /* ìŠ¹ë¦¬í•œ 5ê°œ ì´ìƒì˜ ì¤„ í‘œì‹œ */
+static int hx[N * N], hy[N * N]; /* ìˆ˜ ê¸°ë¡ (ë¬´ë¥´ê¸°ìš©) */
 static int hn, turn, over;
 static int score[3];
 
@@ -47,9 +54,9 @@ static void print_board(void)
             if (!board[y][x])
                 printf(" . ");
             else if (mark[y][x])
-                printf("(%c)", c);   /* ½Â¸®ÇÑ ÁÙ */
+                printf("(%c)", c);   /* ìŠ¹ë¦¬í•œ ì¤„ */
             else if (last)
-                printf("[%c]", c);   /* ¸¶Áö¸· ¼ö */
+                printf("[%c]", c);   /* ë§ˆì§€ë§‰ ìˆ˜ */
             else
                 printf(" %c ", c);
         }
@@ -60,10 +67,10 @@ static void print_board(void)
     for (x = 0; x < N; x++)
         printf(" %c ", 'A' + x);
     printf("\n\n");
-    printf("Èæ(X) %d½Â  |  ¹é(O) %d½Â\n", score[1], score[2]);
+    printf("í‘(X) %dìŠ¹  |  ë°±(O) %dìŠ¹\n", score[1], score[2]);
 }
 
-/* (x, y)¿¡ µĞ µ¹ ±âÁØÀ¸·Î 5°³ ÀÌ»ó ÀÌ¾îÁ³´ÂÁö °Ë»çÇÏ°í, ÀÌ¾îÁ³´Ù¸é Ç¥½Ã */
+/* (x, y)ì— ë‘” ëŒ ê¸°ì¤€ìœ¼ë¡œ 5ê°œ ì´ìƒ ì´ì–´ì¡ŒëŠ”ì§€ ê²€ì‚¬í•˜ê³ , ì´ì–´ì¡Œë‹¤ë©´ í‘œì‹œ */
 static int check_win(int x, int y)
 {
     static const int dx[4] = {1, 0, 1, 1};
@@ -108,14 +115,14 @@ static void undo(void)
     int x, y, c;
 
     if (hn == 0) {
-        printf("µÇµ¹¸± ¼ö°¡ ¾ø½À´Ï´Ù.\n");
+        printf("ë˜ëŒë¦´ ìˆ˜ê°€ ì—†ìŠµë‹ˆë‹¤.\n");
         return;
     }
     hn--;
     x = hx[hn];
     y = hy[hn];
     c = board[y][x];
-    if (over) {                  /* ½Â¸® Á÷ÈÄ¶ó¸é ½Â¼öµµ µÇµ¹¸² */
+    if (over) {                  /* ìŠ¹ë¦¬ ì§í›„ë¼ë©´ ìŠ¹ìˆ˜ë„ ë˜ëŒë¦¼ */
         score[c]--;
         memset(mark, 0, sizeof(mark));
         over = 0;
@@ -128,6 +135,10 @@ int main(void)
 {
     char line[128];
 
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);   /* Windows ì½˜ì†”ì—ì„œ í•œê¸€ì´ ê¹¨ì§€ì§€ ì•Šë„ë¡ UTF-8 ì¶œë ¥ */
+#endif
+
     new_game();
 
     for (;;) {
@@ -137,13 +148,13 @@ int main(void)
 
         if (over) {
             if (hn == N * N)
-                printf("¹«½ÂºÎÀÔ´Ï´Ù!\n");
+                printf("ë¬´ìŠ¹ë¶€ì…ë‹ˆë‹¤!\n");
             else
-                printf("%s ½Â¸®!\n", turn == 1 ? "Èæ(X)" : "¹é(O)");
-            printf("¸í·É (n: »õ °ÔÀÓ, u: ¹«¸£±â, q: Á¾·á) > ");
+                printf("%s ìŠ¹ë¦¬!\n", turn == 1 ? "í‘(X)" : "ë°±(O)");
+            printf("ëª…ë ¹ (n: ìƒˆ ê²Œì„, u: ë¬´ë¥´ê¸°, q: ì¢…ë£Œ) > ");
         } else {
-            printf("%s Â÷·Ê. ÁÂÇ¥ ÀÔ·Â (¿¹: K10, u: ¹«¸£±â, n: »õ °ÔÀÓ, q: Á¾·á) > ",
-                   turn == 1 ? "Èæ(X)" : "¹é(O)");
+            printf("%s ì°¨ë¡€. ì¢Œí‘œ ì…ë ¥ (ì˜ˆ: K10, u: ë¬´ë¥´ê¸°, n: ìƒˆ ê²Œì„, q: ì¢…ë£Œ) > ",
+                   turn == 1 ? "í‘(X)" : "ë°±(O)");
         }
 
         if (!fgets(line, sizeof(line), stdin))
@@ -157,17 +168,17 @@ int main(void)
             int x, y;
 
             if (over) {
-                printf("°ÔÀÓÀÌ ³¡³µ½À´Ï´Ù. nÀ¸·Î »õ °ÔÀÓÀ» ½ÃÀÛÇÏ¼¼¿ä.\n");
+                printf("ê²Œì„ì´ ëë‚¬ìŠµë‹ˆë‹¤. nìœ¼ë¡œ ìƒˆ ê²Œì„ì„ ì‹œì‘í•˜ì„¸ìš”.\n");
                 continue;
             }
             x = toupper((unsigned char)p[0]) - 'A';
             y = atoi(p + 1) - 1;
             if (x < 0 || x >= N || y < 0 || y >= N) {
-                printf("ÆÇ ¹ÛÀÔ´Ï´Ù. A~S, 1~19 ¹üÀ§·Î ÀÔ·ÂÇÏ¼¼¿ä.\n");
+                printf("íŒ ë°–ì…ë‹ˆë‹¤. A~S, 1~19 ë²”ìœ„ë¡œ ì…ë ¥í•˜ì„¸ìš”.\n");
                 continue;
             }
             if (board[y][x]) {
-                printf("ÀÌ¹Ì µ¹ÀÌ ÀÖ´Â ÀÚ¸®ÀÔ´Ï´Ù.\n");
+                printf("ì´ë¯¸ ëŒì´ ìˆëŠ” ìë¦¬ì…ë‹ˆë‹¤.\n");
                 continue;
             }
 
@@ -191,10 +202,10 @@ int main(void)
         } else if (tolower((unsigned char)p[0]) == 'q') {
             break;
         } else {
-            printf("¾Ë ¼ö ¾ø´Â ÀÔ·ÂÀÔ´Ï´Ù.\n");
+            printf("ì•Œ ìˆ˜ ì—†ëŠ” ì…ë ¥ì…ë‹ˆë‹¤.\n");
         }
     }
 
-    printf("°ÔÀÓÀ» Á¾·áÇÕ´Ï´Ù.\n");
+    printf("ê²Œì„ì„ ì¢…ë£Œí•©ë‹ˆë‹¤.\n");
     return 0;
 }
