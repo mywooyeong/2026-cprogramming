@@ -194,25 +194,23 @@ gcc -Wall -Wextra -o omok omok.c
 
 **(1) 초기 화면**
 
-![초기 화면](<img width="987" height="1020" alt="시작 화면" src="https://github.com/user-attachments/assets/2bb3aa4f-611a-483b-bcb7-fc99324276fd" />)
+
 
 ```
-
+![초기 화면](.img/시작 화면.png)
 ```
 
 **(2) 오류 입력 처리**
 
-![오류 입력](<img width="946" height="1044" alt="오류 화면" src="https://github.com/user-attachments/assets/1d9729f0-b54e-4d1c-a944-aeada155eedd" />)
 
 ```
-
+![오류 입력](.img/오류 화면.png)
 ```
 
 **(3) 승리 화면** (흑이 K10~K14를 입력하고 백이 L10~L13을 입력한 경우)
-
-![승리 화면](<img width="964" height="1044" alt="승리 화면" src="https://github.com/user-attachments/assets/fd8397a5-f1dd-4dc1-b4a1-a9040fd1f975" />)
-
 ```
+![승리 화면](.img/승리 화면.png)
+
 ```
 
 ## 6. 결과 분석 및 토의
